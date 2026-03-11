@@ -8,9 +8,9 @@
 
 3. Create environment file
 
-cp .env.example .env
+ .env
 
-4. Add your OpenAI API key
+4. Add your OpenAI API key inside the .env file
 
 OPENAI_API_KEY=your_key_here
 
