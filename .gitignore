@@ -1,0 +1,8 @@
+.env
+vectorstore/
+__pycache__/
+*.pyc
+rag_pipeline/__pycache__
+api/__pycache__
+agent/__pycache__
+ingestion/__pycache__

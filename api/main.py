@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from agents.graph import retrieve, generate
+from dotenv import load_dotenv
+load_dotenv()
 
 app = FastAPI()
 
@@ -11,4 +13,7 @@ def chat(question: str):
     state.update(retrieve(state))
     state.update(generate(state))
 
-    return {"answer": state["answer"]}
+    return {
+    "answer": state["answer"],
+    "sources": state["sources"]
+    }

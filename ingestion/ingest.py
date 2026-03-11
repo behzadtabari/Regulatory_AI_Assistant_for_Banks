@@ -3,31 +3,64 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
 from langchain_openai import OpenAIEmbeddings
 import os
+import sys
+from dotenv import load_dotenv
+load_dotenv()
+cwd = os.getcwd()
+data = cwd + "/data"
 
 
-DATA_PATH = "../data"
+DATA_PATH = data
+VECTORSTORE_PATH = "vectorstore"
 
-docs = []
 
-for file in os.listdir(DATA_PATH):
-    loader = PyPDFLoader(os.path.join(DATA_PATH, file))
-    docs.extend(loader.load())
+def load_documents():
 
-splitter = RecursiveCharacterTextSplitter(
-    chunk_size=800,
-    chunk_overlap=150
-)
+    documents = []
 
-chunks = splitter.split_documents(docs)
+    for file in os.listdir(DATA_PATH):
 
-embeddings = OpenAIEmbeddings()
+        if file.endswith(".pdf"):
 
-vectordb = Chroma.from_documents(
-    chunks,
-    embedding=embeddings,
-    persist_directory="../vectorstore"
-)
+            path = os.path.join(DATA_PATH, file)
+            loader = PyPDFLoader(os.path.join(DATA_PATH, file))
+            docs = loader.load()
 
-vectordb.persist()
+            for d in docs:
+                d.metadata["source"] = file
 
-print("Vector DB created")
+            documents.extend(docs)
+
+    return documents
+
+
+def split_documents(documents):
+
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=1000,
+        chunk_overlap=200
+    )
+
+    return text_splitter.split_documents(documents)
+
+
+def create_vectorstore(chunks):
+
+    vectordb = Chroma.from_documents(
+        documents=chunks,
+        embedding=OpenAIEmbeddings(),
+        persist_directory=VECTORSTORE_PATH
+    )
+
+    vectordb.persist()
+
+
+if __name__ == "__main__":
+
+    docs = load_documents()
+
+    chunks = split_documents(docs)
+
+    create_vectorstore(chunks)
+
+    print("Vectorstore created successfully!")

@@ -1,5 +1,6 @@
-from langchain.chat_models import ChatOpenAI
+from langchain_openai import ChatOpenAI
 from rag_pipeline.retriever import get_retriever
+import os
 
 llm = ChatOpenAI(model="gpt-4o-mini")
 
@@ -8,8 +9,7 @@ retriever = get_retriever()
 def retrieve(state):
 
     query = state["question"]
-    docs = retriever.get_relevant_documents(query)
-
+    docs = retriever.invoke(query)
     return {"docs": docs}
 
 def generate(state):
@@ -28,5 +28,15 @@ def generate(state):
     """
 
     answer = llm.invoke(prompt)
+    sources = []
 
-    return {"answer": answer.content}
+    for d in state["docs"]:
+        src = d.metadata.get("source", "unknown")
+        page = d.metadata.get("page", "unknown")
+
+        sources.append(f"{src} — page {page}")
+
+    return {
+    "answer": answer.content,
+    "sources": list(set(sources))
+        }
